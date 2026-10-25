@@ -9,6 +9,6 @@
 ## Who did what
 | Member Name | GitHub Username | Part | PR Number |
 | :--- | :--- | :--- | :--- |
-| Vince Riddick Moreno | @vinceriddickmoreno-afk | B (Auth) & D (Screens) | #1 |
-| Norynne Abad | @Nory-A | C (Database) | #3 |
-| Reshen Kate Bajao| @Shen1204 | E (Architecture) | #2 |
+| Vince Riddick Moreno | @vinceriddickmoreno-afk | B (Auth) & D (Screens) |  |
+| Norynne Abad | @Nory-A | C (Database) |  |
+| Reshen Kate Bajao| @Shen1204 | E (Architecture) |  |
