@@ -21,4 +21,4 @@
 | :--- | :--- | :--- | :--- |
 | Vince Riddick Moreno | @vinceriddickmoreno-afk | B (Auth) & D (Screens) | pending |
 | Reshen Kate Bajao| @Shen1204 | E (Architecture) | #21 |
-| Norynne Abad | @Nory-A | C (Database) | #16 |
+| Norynne Abad | @Nory-A | A (Skeleton) & C (Database) | #16 |
