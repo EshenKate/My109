@@ -10,8 +10,8 @@
 3. Install dependencies:
    `npm install`
 
-4. Create a `.env` file in the project root and add
-   Check `.env.example`
+4. Create a `.env` file in the project root and add:
+- check `.env.example`
 
 5. Start the application:
    `npm run dev`
