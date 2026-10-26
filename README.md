@@ -2,7 +2,7 @@
 
 ## Setup Instructions
 1. Clone the repository:
-   `git clone YOUR_REPOSITORY_URL`
+   `git clone https://github.com/Caeilanlightwood77/it109_emfv1.git`
 
 2. Enter the project folder:
    `cd it109_emfv1`
@@ -10,9 +10,8 @@
 3. Install dependencies:
    `npm install`
 
-4. Create a `.env` file in the project root and add:
-   `VITE_SUPABASE_URL=your_supabase_url`
-   `VITE_SUPABASE_ANON_KEY=your_supabase_publishable_key`
+4. Create a `.env` file in the project root and add
+   Check `.env.example`
 
 5. Start the application:
    `npm run dev`
