@@ -10,5 +10,5 @@
 | Member Name | GitHub Username | Part | PR Number |
 | :--- | :--- | :--- | :--- |
 | Vince Riddick Moreno | @vinceriddickmoreno-afk | B (Auth) & D (Screens) | #1 |
-| Norynne Abad | @Nory-A | C (Database) | #3 |
-| Reshen Kate Bajao| @Shen1204 | E (Architecture) | #2 |
+| Norynne Abad | @Nory-A | C (Database) | #16 |
+| Reshen Kate Bajao| @Shen1204 | E (Architecture) | #3 |
