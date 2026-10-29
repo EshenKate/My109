@@ -19,6 +19,6 @@
 ## Who did what
 | Member Name | GitHub Username | Part | PR Number |
 | :--- | :--- | :--- | :--- |
-| Vince Riddick Moreno | @vinceriddickmoreno-afk | B (Auth) & D (Screens) | pending |
+| Vince Riddick Moreno | @vinceriddickmoreno-afk | B (Auth) & D (Screens) | #23 |
 | Reshen Kate Bajao| @Shen1204 | E (Architecture) | #21 |
 | Norynne Abad | @Nory-A | A (Skeleton) & C (Database) | #16 |
