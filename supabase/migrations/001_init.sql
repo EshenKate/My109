@@ -1,3 +1,13 @@
+DROP POLICY IF EXISTS "Public items viewable" ON items;
+DROP POLICY IF EXISTS "Users insert own items" ON items;
+DROP POLICY IF EXISTS "Users view own claims" ON claims;
+DROP POLICY IF EXISTS "Users insert own claims" ON claims;
+
+DROP TABLE IF EXISTS claims CASCADE;
+DROP TABLE IF EXISTS items CASCADE;
+
+DROP FUNCTION IF EXISTS get_dashboard_stats();
+
 -- Main table for Lost & Found items
 CREATE TABLE IF NOT EXISTS items (
   id UUID DEFAULT gen_random_uuid() PRIMARY KEY,

@@ -1,71 +1,81 @@
 import { useState, useEffect } from 'react';
 import { supabase } from './lib/supabase';
+import AuthForm from './components/AuthForm';
+import Dashboard from './pages/Dashboard';
+import RecordsList from './pages/RecordsList';
+import ReportItem from './pages/ReportItem';
+import logo from './images/logo.png';
+
+const VIEWS = [
+  { id: 'dashboard', label: 'Dashboard' },
+  { id: 'records', label: 'Records List' },
+  { id: 'report', label: 'Report Item' },
+];
 
 function App() {
   const [session, setSession] = useState(null);
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [isSignUp, setIsSignUp] = useState(false);
-  const [error, setError] = useState('');
   const [currentView, setCurrentView] = useState('dashboard');
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data: { session } }) => setSession(session));
-  }, []);
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      setSession(session);
+      setLoading(false);
+    });
 
-  const handleAuth = async (e) => {
-    e.preventDefault();
-    setError('');
-    if (isSignUp) {
-      const { error } = await supabase.auth.signUp({ email, password });
-      if (error) setError(error.message);
-      else alert("Sign up successful!");
-    } else {
-      const { error } = await supabase.auth.signInWithPassword({ email, password });
-      if (error) setError(error.message);
-    }
-  };
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      setSession(session);
+    });
+
+    return () => subscription.unsubscribe();
+  }, []);
 
   const handleLogout = async () => {
     await supabase.auth.signOut();
     setSession(null);
+    setCurrentView('dashboard');
   };
 
+  if (loading) {
+    return <p className="loading">Loading...</p>;
+  }
+
   if (!session) {
-    return (
-      <div style={{ textAlign: 'center', maxWidth: '400px', margin: '0 auto', padding: '2rem' }}>
-        <h2>{isSignUp ? 'Create an Account' : 'Sign In'}</h2>
-        {error && <p style={{ color: 'red' }}>{error}</p>}
-        <form onSubmit={handleAuth}>
-          <input type="email" placeholder="Email" value={email} onChange={e => setEmail(e.target.value)} required style={{ display: 'block', width: '100%', marginBottom: '10px', padding: '10px' }}/>
-          <input type="password" placeholder="Password" value={password} onChange={e => setPassword(e.target.value)} required style={{ display: 'block', width: '100%', marginBottom: '10px', padding: '10px' }}/>
-          <button type="submit" style={{ width: '100%', padding: '10px' }}>{isSignUp ? 'Sign Up' : 'Log In'}</button>
-        </form>
-        <p style={{ marginTop: '1rem', cursor: 'pointer', color: 'blue' }} onClick={() => setIsSignUp(!isSignUp)}>
-          {isSignUp ? 'Already have an account? Log In' : 'Need an account? Sign Up'}
-        </p>
-      </div>
-    );
+    return <AuthForm />;
   }
 
   return (
-    <div style={{ padding: '2rem', maxWidth: '800px', margin: '0 auto' }}>
-      <header style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid #ccc', paddingBottom: '1rem' }}>
-        <h1>CSU Lost & Found</h1>
-        <div>
-          <span style={{ marginRight: '1rem' }}>Logged in: {session.user.email}</span>
+    <div className="app-shell">
+      <header className="app-header">
+        <div className="logo1">
+          <img src={logo} alt="CSU logo" className="logo" />
+          <h1>CSU Lost &amp; Found</h1>
+        </div>
+
+        <div className="user-box">
+          <span className="muted">{session.user.email}</span>
           <button onClick={handleLogout}>Log Out</button>
         </div>
       </header>
-      <nav style={{ marginTop: '2rem', display: 'flex', gap: '10px' }}>
-        <button onClick={() => setCurrentView('dashboard')}>Dashboard</button>
-        <button onClick={() => setCurrentView('records')}>Records List</button>
-        <button onClick={() => setCurrentView('integrations')}>Integrations Test</button>
+
+      <nav className="app-nav">
+        {VIEWS.map((v) => (
+          <button
+            key={v.id}
+            className={`nav-btn ${currentView === v.id ? 'active' : ''}`}
+            onClick={() => setCurrentView(v.id)}
+          >
+            {v.label}
+          </button>
+        ))}
       </nav>
-      <main style={{ marginTop: '2rem', padding: '2rem', border: '1px solid #ccc' }}>
-        {currentView === 'dashboard' && <h2>Dashboard (Coming soon)</h2>}
-        {currentView === 'records' && <h2>Records List (Coming soon)</h2>}
-        {currentView === 'integrations' && <h2>Integrations (Coming soon)</h2>}
+
+      <main className="card">
+        {currentView === 'dashboard' && <Dashboard onNavigate={setCurrentView} />}
+        {currentView === 'records' && <RecordsList userId={session.user.id} />}
+        {currentView === 'report' && <ReportItem onNavigate={setCurrentView} />}
       </main>
     </div>
   );
