@@ -3,6 +3,34 @@ import { supabase } from '../lib/supabase';
 import { friendly } from '../lib/errors';
 import logo from '../images/logo.png';
 
+const EMAIL_RE = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$/;
+const SPECIAL_RE = /[^A-Za-z0-9\s]/;
+
+// Throwaway inbox services: an account made with these can't be trusted.
+const DISPOSABLE_DOMAINS = new Set([
+  'mailinator.com', 'guerrillamail.com', 'guerrillamail.net', 'sharklasers.com',
+  '10minutemail.com', 'tempmail.com', 'temp-mail.org', 'tempmail.net', 'yopmail.com',
+  'trashmail.com', 'getnada.com', 'dispostable.com', 'maildrop.cc', 'throwawaymail.com',
+  'fakeinbox.com', 'mintemail.com', 'mohmal.com', 'emailondeck.com', 'tempail.com',
+]);
+
+function validateEmail(value) {
+  const v = value.trim();
+  if (!v) return 'Enter your email address.';
+  if (!EMAIL_RE.test(v) || v.includes('..')) return 'Enter a valid email address.';
+  const domain = v.split('@')[1].toLowerCase();
+  if (DISPOSABLE_DOMAINS.has(domain)) return 'Temporary email addresses are not allowed. Use your real email.';
+  return '';
+}
+
+function validatePassword(value, isSignUp) {
+  if (!value) return 'Enter your password.';
+  if (!isSignUp) return '';
+  if (value.length < 8) return 'Password must be at least 8 characters.';
+  if (!SPECIAL_RE.test(value)) return 'Password must include at least one special character (e.g. ! @ # $ %).';
+  return '';
+}
+
 export default function AuthForm({ onAuthenticated }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -15,21 +43,8 @@ export default function AuthForm({ onAuthenticated }) {
   const [successMessage, setSuccessMessage] = useState('');
   const [emailErrorOverride, setEmailErrorOverride] = useState('');
 
-  const emailError = emailErrorOverride || ((touched.email || submitted)
-    ? (!email.trim()
-        ? 'Enter your email address.'
-        : !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim())
-          ? 'Enter a valid email address.'
-          : '')
-    : '');
-
-  const passwordError = (touched.password || submitted)
-    ? (!password
-        ? 'Enter your password.'
-        : isSignUp && password.length < 8
-          ? 'Password must be at least 8 characters.'
-          : '')
-    : '';
+  const emailError = emailErrorOverride || ((touched.email || submitted) ? validateEmail(email) : '');
+  const passwordError = (touched.password || submitted) ? validatePassword(password, isSignUp) : '';
 
   const handleAuth = async (e) => {
     e.preventDefault();
@@ -37,21 +52,26 @@ export default function AuthForm({ onAuthenticated }) {
     setFormError('');
     setSuccessMessage('');
 
-    if (!email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim()) || !password || (isSignUp && password.length < 8)) {
+    if (validateEmail(email) || validatePassword(password, isSignUp)) {
       return;
     }
 
     setBusy(true);
     try {
       if (isSignUp) {
-        const { data, error } = await supabase.auth.signUp({ email: email.trim(), password });
+        const { data, error } = await supabase.auth.signUp({
+          email: email.trim(),
+          password,
+          options: { emailRedirectTo: window.location.origin },
+        });
         if (error) throw error;
         if (data.user?.identities?.length === 0) {
           setEmailErrorOverride('An account with this email already exists.');
           return;
         }
-        setSuccessMessage('Account created. Please log in.');
-        setIsSignUp(false);
+        setSuccessMessage(data.session
+          ? 'Account created. Please log in.'
+          : 'Account created. Check your email and click the confirmation link before logging in.');        setIsSignUp(false);
         setPassword('');
         setTouched({});
         setSubmitted(false);
@@ -133,7 +153,7 @@ export default function AuthForm({ onAuthenticated }) {
               </button>
             </div>
             {passwordError && <p className="field-error" id="auth-password-error">{passwordError}</p>}
-            {isSignUp && !passwordError && <p className="field-hint">Use at least 8 characters.</p>}
+            {isSignUp && !passwordError && <p className="field-hint">Use at least 8 characters, including a special character (e.g. ! @ # $ %).</p>}
           </div>
 
           {formError && <p className="auth-message auth-message-error" role="alert">{formError}</p>}
