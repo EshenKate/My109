@@ -31,6 +31,19 @@ function validatePassword(value, isSignUp) {
   return '';
 }
 
+// Supabase auth errors are user-readable; the generic mapper hid them.
+function authMessage(err) {
+  const m = String(err?.message || '').toLowerCase();
+  if (m.includes('not authorized')) return 'This email cannot receive sign-up emails yet. Please contact the admin.';
+  if (m.includes('rate limit')) return 'Too many sign-up attempts. Please wait a while and try again.';
+  if (m.includes('error sending') || m.includes('confirmation email')) return 'We could not send the confirmation email. Please try again later.';
+  if (m.includes('invalid login credentials')) return 'Wrong email or password.';
+  if (m.includes('email not confirmed')) return 'Please confirm your email first. Check your inbox (and spam folder).';
+  if (m.includes('invalid') && m.includes('email')) return 'This email address was rejected. Please use another one.';
+  if (m.includes('password')) return err.message;
+  return friendly(err);
+}
+
 export default function AuthForm({ onAuthenticated }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -86,7 +99,7 @@ export default function AuthForm({ onAuthenticated }) {
       if (isSignUp && /already (registered|exists)|user already/i.test(err.message || '')) {
         setEmailErrorOverride('An account with this email already exists.');
       } else {
-        setFormError(friendly(err));
+        setFormError(authMessage(err));
       }
     } finally {
       setBusy(false);
